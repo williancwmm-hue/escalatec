@@ -1,0 +1,93 @@
+@import "tailwindcss";
+
+@layer base {
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+  :root {
+    --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  }
+}
+
+@media print {
+  @page {
+    size: A4 landscape;
+    margin: 0;
+  }
+  
+  body {
+    background: white !important;
+    color: black !important;
+    overflow: visible !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-only {
+    display: block !important;
+  }
+
+  .print-break-inside-avoid {
+    break-inside: avoid;
+  }
+
+  /* Force white background and remove background colors in print */
+  * {
+    -webkit-print-color-adjust: economy !important;
+    print-color-adjust: economy !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+    background-color: transparent !important;
+  }
+
+  .bg-stone-100, .bg-stone-200, .bg-stone-50, .bg-white {
+    background-color: white !important;
+  }
+
+  /* Table adjustments for print */
+  table {
+    width: 100% !important;
+    table-layout: fixed !important;
+    border-collapse: collapse !important;
+    border: 1px solid black !important;
+  }
+
+  tr {
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+  }
+
+  th, td {
+    word-wrap: break-word !important;
+    overflow-wrap: break-word !important;
+    padding: 1px !important;
+    border: 1px solid black !important;
+  }
+
+  /* Ensure the container doesn't clip */
+  .print-only {
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 5mm !important; /* Small padding to avoid edge cutoff on some printers */
+    overflow: visible !important;
+    display: block !important;
+  }
+
+  .print-only table {
+    font-size: 9px !important;
+  }
+
+  /* Hide scrollbars in print */
+  .overflow-x-auto {
+    overflow: visible !important;
+  }
+}
+
+.print-only {
+  display: none;
+}

@@ -1,0 +1,55 @@
+{
+  "entities": {
+    "Professional": {
+      "title": "Professional",
+      "description": "A healthcare professional.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "role": { "type": "string" },
+        "color": { "type": "string" },
+        "availableDays": { "type": "array", "items": { "type": "number" } },
+        "availableShifts": { "type": "array", "items": { "type": "string" } }
+      },
+      "required": ["id", "name", "role", "color"]
+    },
+    "Sector": {
+      "title": "Sector",
+      "description": "A hospital sector.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" }
+      },
+      "required": ["id", "name"]
+    },
+    "ScheduleEntry": {
+      "title": "ScheduleEntry",
+      "description": "A scheduled shift entry.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "professionalId": { "type": "string" },
+        "sectorId": { "type": "string" },
+        "date": { "type": "string", "format": "date" },
+        "shift": { "type": "string" }
+      },
+      "required": ["id", "professionalId", "sectorId", "date", "shift"]
+    }
+  },
+  "firestore": {
+    "/professionals/{professionalId}": {
+      "schema": { "$ref": "Professional" },
+      "description": "Collection of professionals."
+    },
+    "/sectors/{sectorId}": {
+      "schema": { "$ref": "Sector" },
+      "description": "Collection of sectors."
+    },
+    "/entries/{entryId}": {
+      "schema": { "$ref": "ScheduleEntry" },
+      "description": "Collection of schedule entries."
+    }
+  }
+}

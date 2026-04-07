@@ -1,0 +1,85 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+    function isAuthenticated() {
+      return true;
+    }
+
+    function isOwner(uid) {
+      return isAuthenticated() && request.auth.uid == uid;
+    }
+
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    function validStringLength(field, minLen, maxLen) {
+      return request.resource.data[field] is string &&
+        request.resource.data[field].size() >= minLen &&
+        request.resource.data[field].size() <= maxLen;
+    }
+
+    // ===============================================================
+    // Domain Validators
+    // ===============================================================
+    function isValidProfessional(data) {
+      return hasRequiredFields(['name', 'role', 'color']) &&
+             hasOnlyAllowedFields(['name', 'role', 'color', 'availableDays', 'availableShifts']) &&
+             validStringLength('name', 1, 100) &&
+             validStringLength('role', 1, 100) &&
+             validStringLength('color', 1, 100);
+    }
+
+    function isValidSector(data) {
+      return hasRequiredFields(['name']) &&
+             hasOnlyAllowedFields(['name']) &&
+             validStringLength('name', 1, 100);
+    }
+
+    function isValidEntry(data) {
+      return hasRequiredFields(['professionalId', 'sectorId', 'date', 'shift']) &&
+             hasOnlyAllowedFields(['professionalId', 'sectorId', 'date', 'shift']) &&
+             validStringLength('professionalId', 1, 100) &&
+             validStringLength('sectorId', 1, 100) &&
+             validStringLength('date', 10, 10) && // YYYY-MM-DD
+             validStringLength('shift', 1, 50);
+    }
+
+    // Default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Professionals
+    match /professionals/{professionalId} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated() && isValidProfessional(request.resource.data);
+      allow update: if isAuthenticated() && isValidProfessional(request.resource.data);
+      allow delete: if isAuthenticated();
+    }
+
+    // Sectors
+    match /sectors/{sectorId} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated() && isValidSector(request.resource.data);
+      allow update: if isAuthenticated() && isValidSector(request.resource.data);
+      allow delete: if isAuthenticated();
+    }
+
+    // Entries
+    match /entries/{entryId} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated() && isValidEntry(request.resource.data);
+      allow update: if isAuthenticated() && isValidEntry(request.resource.data);
+      allow delete: if isAuthenticated();
+    }
+  }
+}
